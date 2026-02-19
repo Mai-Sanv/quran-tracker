@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متابعة الختمة - اتحاد طلبة التقنية الهندسية</title>
+    <style>
+        :root {
+            --primary-blue: #003366;
+            --secondary-blue: #00509d;
+            --light-blue: #e6f0f9;
+            --accent-gold: #f39c12;
+            --success-green: #27ae60;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border-top: 10px solid var(--primary-blue);
+        }
+
+        .header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--light-blue);
+            padding-bottom: 15px;
+        }
+
+        .union-name {
+            font-size: 0.9em;
+            color: var(--secondary-blue);
+            font-weight: bold;
+        }
+
+        h2 { color: var(--primary-blue); margin: 10px 0; }
+
+        .juz-box {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .juz-number { font-size: 2.5rem; font-weight: bold; color: var(--accent-gold); display: block; }
+
+        .progress-section { margin: 20px 0; text-align: right; }
+        .progress-bar { background: #eee; height: 12px; border-radius: 10px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { background: var(--success-green); height: 100%; width: 0%; transition: 0.5s; }
+
+        .prayer-list { text-align: right; margin: 20px 0; }
+        
+        .prayer-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--light-blue);
+            margin-bottom: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .prayer-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            margin-left: 15px;
+            pointer-events: none;
+        }
+
+        label { cursor: pointer; flex-grow: 1; color: var(--primary-blue); font-weight: 600; }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .action-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* زر الرجوع للجزء السابق */
+        .btn-prev-juz {
+            background-color: #f8f9fa;
+            color: var(--primary-blue);
+            border: 1px solid var(--primary-blue);
+        }
+
+        .btn-next-juz { 
+            background-color: var(--primary-blue); 
+            color: white; 
+        }
+
+        .action-btn:active { transform: scale(0.95); }
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .footer { margin-top: 25px; font-size: 0.8rem; color: #666; border-top: 1px solid #eee; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <div class="union-name">اتحاد طلبة كلية التقنية الهندسية جنزور</div>
+        <h2>مُساعد الختمة الذكي</h2>
+    </div>
+<div class="juz-box">
+        <span>أنت الآن في الجزء رقم</span>
+        <span class="juz-number" id="juzDisplay">1</span>
+    </div>
+
+    <div class="progress-section">
+        <div style="display:flex; justify-content: space-between;">
+            <small>إنجاز اليوم</small>
+            <small id="percentText">0%</small>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="prayer-list">
+        <div class="prayer-item" onclick="toggleTask('fajr')">
+            <input type="checkbox" id="fajr">
+            <label>صلاة الفجر (4 صفحات)</label>
+        </div>
+        <div class="prayer-item" onclick="toggleTask('dhuhr')">
+            <input type="checkbox" id="dhuhr">
+            <label>صلاة الظهر (4 صفحات)</label>
+        </div>
+        <div class="prayer-item" onclick="toggleTask('asr')">
+            <input type="checkbox" id="asr">
+            <label>صلاة العصر (4 صفحات)</label>
+        </div>
+        <div class="prayer-item" onclick="toggleTask('maghrib')">
+            <input type="checkbox" id="maghrib">
+            <label>صلاة المغرب (4 صفحات)</label>
+        </div>
+        <div class="prayer-item" onclick="toggleTask('isha')">
+            <input type="checkbox" id="isha">
+            <label>صلاة العشاء (4 صفحات)</label>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="action-btn btn-prev-juz" onclick="prevJuz()" id="prevBtn">⬅ الجزء السابق</button>
+        <button class="action-btn btn-next-juz" onclick="nextJuz()">الجزء التالي ⮕</button>
+    </div>
+
+    <div class="footer">نظام متابعة الورد القرآني - اتحاد الطلبة</div>
+</div>
+
+<script>
+    const prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+    function toggleTask(id) {
+        const checkbox = document.getElementById(id);
+        checkbox.checked = !checkbox.checked;
+        saveAndRefresh();
+    }
+
+    function saveAndRefresh() {
+        let done = 0;
+        prayers.forEach(id => {
+            const isChecked = document.getElementById(id).checked;
+            localStorage.setItem('q_check_' + id, isChecked);
+            if(isChecked) done++;
+        });
+
+        const percent = (done / 5) * 100;
+        document.getElementById('progressFill').style.width = percent + '%';
+        document.getElementById('percentText').innerText = percent + '%';
+    }
+
+    function loadData() {
+        const savedJuz = parseInt(localStorage.getItem('q_juz_val') || 1);
+        document.getElementById('juzDisplay').innerText = savedJuz;
+        
+        // تعطيل زر السابق إذا كنا في الجزء الأول
+        document.getElementById('prevBtn').disabled = (savedJuz === 1);
+
+        prayers.forEach(id => {
+            const savedStatus = localStorage.getItem('q_check_' + id) === 'true';
+            document.getElementById(id).checked = savedStatus;
+        });
+        
+        updateUI();
+    }
+
+    function updateUI() {
+        let done = 0;
+        prayers.forEach(id => { if(document.getElementById(id).checked) done++; });
+        const percent = (done / 5) * 100;
+        document.getElementById('progressFill').style.width = percent + '%';
+        document.getElementById('percentText').innerText = percent + '%';
+    }
+
+    function nextJuz() {
+        let current = parseInt(localStorage.getItem('q_juz_val') || 1);
+        if(current < 30) {
+            localStorage.setItem('q_juz_val', current + 1);
+            // عند الانتقال للأمام فقط نصفر المهام
+            clearChecks();
+        } else {
+            alert("ما شاء الله! ختمت القرآن الكريم.");
+            localStorage.setItem('q_juz_val', 1);
+            clearChecks();
+        }
+        loadData();
+    }
+
+    function prevJuz() {
+        let current = parseInt(localStorage.getItem('q_juz_val') || 1);
+        if(current > 1) {
+            localStorage.setItem('q_juz_val', current - 1);
+            // عند التراجع لا نمسح "الصح" لربما يريد الطالب رؤية ما أنجزه في الجزء السابق
+            loadData();
+        }
+    }
+function clearChecks() {
+        prayers.forEach(id => {
+            localStorage.setItem('q_check_' + id, false);
+        });
+    }
+
+    window.onload = loadData;
+</script>
+
+</body>
+</html>
